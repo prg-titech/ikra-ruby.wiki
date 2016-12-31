@@ -39,7 +39,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra.iterativeUpdate do
+Ikra::IterativeUpdate.new do
     update.pmap(a) do |i| i + 1 end
     run_until.countDown(100)
 end
@@ -48,7 +48,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra.iterativeUpdate do
+Ikra::IterativeUpdate.new do
     update.pmap(a) do |i| i + 1 end
     update.pstencil(b, [-1, 0, 1]) do |a, b, c| a + b + c end
     run_until.preduce(a.pzip(b)) >= 100
