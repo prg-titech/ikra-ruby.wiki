@@ -18,7 +18,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra.IterativeUpdate(iterations: 100) do
+Ikra::IterativeUpdate.new(iterations: 100) do
     a = a.pmap do |i| i + 1 end
 end
 ```
@@ -26,7 +26,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra.IterativeUpdate do
+Ikra::IterativeUpdate.new do
     if a.preduce(:+) < 100
         a = a.pmap do |i| i + 1 end
     else
