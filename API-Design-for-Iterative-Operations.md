@@ -68,6 +68,7 @@ Out of all the examples in this section, this third example looks most readable/
 ```ruby
 a = Array.pnew(100)
 
+# Update code
 update_a = a.pmap do |i|
     i + 1
 end
@@ -76,11 +77,15 @@ update_b = b.pstencil([-1, 0, 1]) do |a, b, c|
     a + b + c
 end
 
+# Update with a fixed number of iterations
 Ikra::IterativeUpdate.new(
     updates: [update_a, update_b],
     until: 100)
 
+# Update with a non-constant number of iterations
 Ikra::IterativeUpdate.new(
     updates: [update_a, update_b],
     until: update_a.preduce(:+) >= 100)
+
+# Read the result by accessing `update_a` and `update_b`. Only then, the translation/execution process begins (similarly to symbolic execution in all other cases).
 ```
