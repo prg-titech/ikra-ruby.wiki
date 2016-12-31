@@ -29,13 +29,21 @@ a = Array.pnew(100)
 Ikra::IterativeUpdate.new do
     if a.preduce(:+) < 100
         a = a.pmap do |i| i + 1 end
+    elsif a.preduce(:+) < 150
+        # ...
     else
         Ikra.break
     end
 end
 ```
 
+* High degree of freedom inside block of `IterativeUpdate`
+* Cannot reuse current symbolic execution approach
+* Problem: The programmer can write arbitrary code inside the block and we have to analyze it without executing it
+
 ### Cascaded Operations Notation
+The following examples provide a more restricted API, which should be much easier to implement. We could start implementing such a design first and then try to detect patterns like the first example. Such easy patterns can then be translated in a straight-forward way.
+
 ```ruby
 a = Array.pnew(100)
 
@@ -54,6 +62,8 @@ Ikra::IterativeUpdate.new do
     run_until.preduce(a.pzip(b)) >= 100
 end
 ```
+
+Out of all the examples in this section, this third example looks most readable/understandable to me.
 
 ```ruby
 a = Array.pnew(100)
