@@ -54,3 +54,23 @@ Ikra::IterativeUpdate.new do
     run_until.preduce(a.pzip(b)) >= 100
 end
 ```
+
+```ruby
+a = Array.pnew(100)
+
+update_a = a.pmap do |i|
+    i + 1
+end
+
+update_b = b.pstencil([-1, 0, 1]) do |a, b, c|
+    a + b + c
+end
+
+Ikra::IterativeUpdate.new(
+    updates: [update_a, update_b],
+    until: 100)
+
+Ikra::IterativeUpdate.new(
+    updates: [update_a, update_b],
+    until: update_a.preduce(:+) >= 100)
+```
