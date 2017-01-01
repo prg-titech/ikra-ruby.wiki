@@ -143,7 +143,10 @@ updated_p = p.pstencil(Ikra::Stencil3, 0).with_index do |values, index|
     values[0][0][0] + OMEGA * ss
 end
 
-Ikra::IterativeUpdate.new(
-    updates: [update_p],
+result = Ikra::IterativeUpdate.new(
+    updates: [p: update_p],
     until: 100)
+
+# Start execution
+result[:p][0]
 ```
