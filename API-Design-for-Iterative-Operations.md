@@ -83,11 +83,16 @@ Ikra::IterativeUpdate.new(
     until: 100)
 
 # Update with a non-constant number of iterations
-Ikra::IterativeUpdate.new(
-    updates: [update_a, update_b],
+result = Ikra::IterativeUpdate.new(
+    updates: {a: update_a, b: update_b},
     until: update_a.preduce(:+) >= 100)
 
-# Read the result by accessing `update_a` and `update_b`. Only then, the translation/execution process begins (similarly to symbolic execution in all other cases).
+# Read the result from `result`
+result_a = result[:a]
+result_b = result[:b]
+
+# Start execution when accessing result (similarly to symbolic execution in all other cases)
+result_a[0]
 ```
 
 ### Example: Himeno Benchmark
