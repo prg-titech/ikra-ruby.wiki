@@ -199,3 +199,37 @@ result[:aggregated_p].value
 TODO for this example:
 * `aggregated_p.value` as shortcut for `aggregated_p[0]`
 * Support using `ArrayReduceCommand` as lexical variable in parallel section
+
+### Access Previous Iteration Values
+```ruby
+p = Array.pnew(dimensions: [I_MAX, J_MAX, K_MAX]) do |i, j, k, l|
+    (k * k).to_f / (K_MAX - 1) / (K_MAX - 1)
+end
+
+updated_p = Ikra::IterativeUpdate.new(p).pstencil(Ikra::Stencil3, 0).with_index do |values, index|
+    i = index[0]
+    j = index[1]
+    k = index[2]
+
+    s0 = a[i][j][k][0] * values[1][0][0] + 
+    a[i][j][k][1] * values[0][1][0] +
+    a[i][j][k][2] * values[0][0][1] +
+    # ... +
+    wrk[i][j][k]
+
+    ss = (s0 * a[i][j][k][3] - values[0][0][0]) * bnd[i][j][k]
+    
+    # Result of stencil computation
+    values[0][0][0] + OMEGA * ss
+end
+
+condition = (updated_p[0].preduce(:+) - updated_p[-1].preduce(:+)) > 100
+
+result = Ikra::IterativeComputation.new(
+    updates: [p: update_p],
+    while: condition)
+
+# Start execution
+# Access most recent result with `[0]` or `latest`
+result[:p].latest[0]
+```
