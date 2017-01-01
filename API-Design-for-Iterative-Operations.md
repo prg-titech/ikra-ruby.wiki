@@ -156,3 +156,46 @@ TODO list for this example:
 * `Ikra::Stencil3` etc. still undefined
 * Support passing in array commands as lexical variables (only works for scalar values and real arrays)
 * Implement `IterativeUpdate`
+
+### Aggregation of Scalar Value
+```ruby
+# Initialize matrices
+p = Array.pnew(dimensions: [I_MAX, J_MAX, K_MAX]) do |i, j, k, l|
+    (k * k).to_f / (K_MAX - 1) / (K_MAX - 1)
+end
+
+updated_p = p.pstencil(Ikra::Stencil3, 0).with_index do |values, index|
+    i = index[0]
+    j = index[1]
+    k = index[2]
+
+    s0 = a[i][j][k][0] * values[1][0][0] + 
+    a[i][j][k][1] * values[0][1][0] +
+    a[i][j][k][2] * values[0][0][1] +
+    # ... +
+    wrk[i][j][k]
+
+    ss = (s0 * a[i][j][k][3] - values[0][0][0]) * bnd[i][j][k]
+    
+    # Result of stencil computation
+    values[0][0][0] + OMEGA * ss
+end
+
+reduced_p = update_p.preduce(:+)
+
+aggregated_p = [0].pmap do |i|
+    i + reduced_p.value
+end
+
+result = Ikra::IterativeUpdate.new(
+    updates: [p: update_p, aggregate: aggregated_p],
+    until: 100)
+
+# Start execution
+result[:p][0]
+result[:aggregated_p].value
+```
+
+TODO for this example:
+* `aggregated_p.value` as shortcut for `aggregated_p[0]`
+* Support using `ArrayReduceCommand` as lexical variable in parallel section
