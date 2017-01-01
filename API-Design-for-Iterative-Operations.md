@@ -18,7 +18,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra::IterativeUpdate.new(iterations: 100) do
+Ikra::IterativeComputation.new(iterations: 100) do
     a = a.pmap do |i| i + 1 end
 end
 ```
@@ -26,7 +26,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra::IterativeUpdate.new do
+Ikra::IterativeComputation.new do
     if a.preduce(:+) < 100
         a = a.pmap do |i| i + 1 end
     elsif a.preduce(:+) < 150
@@ -37,7 +37,7 @@ Ikra::IterativeUpdate.new do
 end
 ```
 
-* High degree of freedom inside block of `IterativeUpdate`
+* High degree of freedom inside block of `IterativeComputation`
 * Cannot reuse current symbolic execution approach
 * Problem: The programmer can write arbitrary code inside the block and we have to analyze it without executing it
 
@@ -47,7 +47,7 @@ The following examples provide a more restricted API, which should be much easie
 ```ruby
 a = Array.pnew(100)
 
-Ikra::IterativeUpdate.new do
+Ikra::IterativeComputation.new do
     update.pmap(a) do |i| i + 1 end
     run_until.countDown(100)
 end
@@ -56,7 +56,7 @@ end
 ```ruby
 a = Array.pnew(100)
 
-Ikra::IterativeUpdate.new do
+Ikra::IterativeComputation.new do
     update.pmap(a) do |i| i + 1 end
     update.pstencil(b, [-1, 0, 1]) do |a, b, c| a + b + c end
     run_until.preduce(a.pzip(b)) >= 100
@@ -78,12 +78,12 @@ update_b = b.pstencil([-1, 0, 1]) do |a, b, c|
 end
 
 # Update with a fixed number of iterations
-Ikra::IterativeUpdate.new(
+Ikra::IterativeComputation.new(
     updates: [update_a, update_b],
     until: 100)
 
 # Update with a non-constant number of iterations
-result = Ikra::IterativeUpdate.new(
+result = Ikra::IterativeComputation.new(
     updates: {a: update_a, b: update_b},
     until: update_a.preduce(:+) >= 100)
 
@@ -143,7 +143,7 @@ updated_p = p.pstencil(Ikra::Stencil3, 0).with_index do |values, index|
     values[0][0][0] + OMEGA * ss
 end
 
-result = Ikra::IterativeUpdate.new(
+result = Ikra::IterativeComputation.new(
     updates: [p: update_p],
     until: 100)
 
@@ -155,7 +155,7 @@ TODO list for this example:
 * `values` should be a multi-dimensional array and be accessed with relative indices (offsets)
 * `Ikra::Stencil3` etc. still undefined
 * Support passing in array commands as lexical variables (only works for scalar values and real arrays)
-* Implement `IterativeUpdate`
+* Implement `IterativeComputation`
 
 ### Aggregation of Scalar Value
 ```ruby
@@ -187,7 +187,7 @@ aggregated_p = [0].pmap do |i|
     i + reduced_p.value
 end
 
-result = Ikra::IterativeUpdate.new(
+result = Ikra::IterativeComputation.new(
     updates: [p: update_p, aggregate: aggregated_p],
     until: 100)
 
