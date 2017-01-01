@@ -150,3 +150,9 @@ result = Ikra::IterativeUpdate.new(
 # Start execution
 result[:p][0]
 ```
+
+TODO list for this example:
+* `values` should be a multi-dimensional array and be accessed with relative indices (offsets)
+* `Ikra::Stencil3` etc. still undefined
+* Support passing in array commands as lexical variables (only works for scalar values and real arrays)
+* Implement `IterativeUpdate`
