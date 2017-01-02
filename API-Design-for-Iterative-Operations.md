@@ -144,7 +144,7 @@ updated_p = p.pstencil(Ikra::Stencil3, 0).with_index do |values, index|
 end
 
 result = Ikra::IterativeComputation.new(
-    updates: [p: update_p],
+    updates: {p: update_p},
     until: 100)
 
 # Start execution
