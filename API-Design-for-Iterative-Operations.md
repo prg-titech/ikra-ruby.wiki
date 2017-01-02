@@ -157,7 +157,8 @@ TODO list for this example:
 * Support passing in array commands as lexical variables (only works for scalar values and real arrays)
 * Implement `IterativeComputation`
 
-### Aggregation of Scalar Value
+### Aggregation of Scalar Values
+With explicit `map`:
 ```ruby
 # Initialize matrices
 p = Array.pnew(dimensions: [I_MAX, J_MAX, K_MAX]) do |i, j, k, l|
@@ -188,7 +189,7 @@ aggregated_p = [0].pmap do |i|
 end
 
 result = Ikra::IterativeComputation.new(
-    updates: [p: update_p, aggregate: aggregated_p],
+    updates: {p: update_p, aggregate: aggregated_p},
     until: 100)
 
 # Start execution
@@ -199,6 +200,47 @@ result[:aggregated_p].value
 TODO for this example:
 * `aggregated_p.value` as shortcut for `aggregated_p[0]`
 * Support using `ArrayReduceCommand` as lexical variable in parallel section
+
+
+By writing to lexical variable:
+```ruby
+# Initialize matrices
+p = Array.pnew(dimensions: [I_MAX, J_MAX, K_MAX]) do |i, j, k, l|
+    (k * k).to_f / (K_MAX - 1) / (K_MAX - 1)
+end
+
+gsoa = 0
+
+updated_p = p.pstencil(Ikra::Stencil3, 0).with_index do |values, index|
+    i = index[0]
+    j = index[1]
+    k = index[2]
+
+    s0 = a[i][j][k][0] * values[1][0][0] + 
+    a[i][j][k][1] * values[0][1][0] +
+    a[i][j][k][2] * values[0][0][1] +
+    # ... +
+    wrk[i][j][k]
+
+    ss = (s0 * a[i][j][k][3] - values[0][0][0]) * bnd[i][j][k]
+    
+    # Update lexical variable; must be a commutative (and associative?) operation!
+    # Otherwise: raise warning
+    # Allow only single update (e.g.; gsoa += and later/or gsoa *= could case a race condition and is forbidden)
+    gsoa = gsoa + ss * ss
+
+    # Result of stencil computation
+    values[0][0][0] + OMEGA * ss
+end
+
+result = Ikra::IterativeComputation.new(
+    updates: {p: update_p},
+    until: 100)
+
+# Start execution
+result[:p][0]
+puts gsoa
+```
 
 ### Access Previous Iteration Values
 ```ruby
@@ -226,7 +268,7 @@ end
 condition = (updated_p[0].preduce(:+) - updated_p[-1].preduce(:+)) > 100
 
 result = Ikra::IterativeComputation.new(
-    updates: [p: update_p],
+    updates: {p: update_p},
     while: condition)
 
 # Start execution
